@@ -1,6 +1,6 @@
 const tmi = require('tmi.js');
 
-const DISCORD_CHANNEL_ID = '987031560945553418'; // Remplace par l'ID du salon Discord cible
+const DISCORD_CHANNEL_ID = '1575507530585743440'; // Remplace par l'ID du salon Discord cible
 const TWITCH_CHANNEL = 'tiitii_groz';            // Chaîne Twitch à lire (en minuscules)
 
 module.exports = (client) => {
