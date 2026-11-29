@@ -23,6 +23,8 @@ const BLOCKED_WORDS = [
 // Détecte les liens (http/https, www., ou domaines courants)
 const LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b(?:\/\S*)?/i;
 
+const MESSAGE_SEPARATOR = '\n\n----------------------------------------------';
+
 // Associe : twitchMessageId -> objet message Discord envoyé
 const twitchToDiscordMessages = new Map();
 const MAX_STORED_MESSAGES = 1000;
@@ -87,14 +89,14 @@ module.exports = (client) => {
         // Ignore les liens et mauvaises choses
         if (containsBadContent(message)) return;
 
-        // Échappe les underscores dans le pseudo pour ne pas casser le soulignement Discord
+        // Échappe les underscores dans le pseudo pour garder le soulignement propre
         const cleanUsername = rawUsername.replace(/_/g, '\\_');
 
-        // Anti-ping @everyone / @here + limite 2000 caractères Discord
+        // Anti-ping @everyone / @here + marge pour rester sous la limite de 2000 caractères Discord
         const safeMessage = message
             .replace(/@everyone/gi, '@\u200beveryone')
             .replace(/@here/gi, '@\u200bhere')
-            .slice(0, 1900);
+            .slice(0, 1850);
 
         try {
             const discordChannel = await client.channels.fetch(DISCORD_CHANNEL_ID).catch(() => null);
@@ -103,7 +105,8 @@ module.exports = (client) => {
                 return;
             }
 
-            const sentMessage = await discordChannel.send(`__${cleanUsername}__: ${safeMessage}`);
+            const formattedContent = `__${cleanUsername}__: ${safeMessage}${MESSAGE_SEPARATOR}`;
+            const sentMessage = await discordChannel.send(formattedContent);
 
             // Sauvegarde l'ID Twitch pour pouvoir supprimer le message Discord si supprimé sur Twitch
             if (tags && tags.id) {
@@ -131,7 +134,6 @@ module.exports = (client) => {
     // 3. Purge / timeout / ban d'un utilisateur sur Twitch -> supprime ses messages récents mémorisés
     twitchClient.on('clearchat', async (channel, username) => {
         if (!username) {
-            // /clear complet du tchat
             for (const [key, discordMsg] of twitchToDiscordMessages.entries()) {
                 await discordMsg.delete().catch(() => {});
                 twitchToDiscordMessages.delete(key);
@@ -141,7 +143,7 @@ module.exports = (client) => {
 
         const targetLower = username.toLowerCase();
         for (const [key, discordMsg] of twitchToDiscordMessages.entries()) {
-            const prefix = discordMsg.content.split(':')[0] || '';
+            const prefix = (discordMsg.content.split(':')[0] || '').trim();
             const normalizedPrefix = prefix.replace(/^__|__$/g, '').replace(/\\_/g, '_').toLowerCase();
             if (normalizedPrefix === targetLower) {
                 await discordMsg.delete().catch(() => {});
