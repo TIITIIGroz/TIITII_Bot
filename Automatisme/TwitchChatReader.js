@@ -23,7 +23,7 @@ const BLOCKED_WORDS = [
 // Détecte les liens (http/https, www., ou domaines courants)
 const LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b(?:\/\S*)?/i;
 
-const MESSAGE_SEPARATOR = '\n\n----------------------------------------------';
+const MESSAGE_SEPARATOR = '\n\n---';
 
 // Associe : twitchMessageId -> objet message Discord envoyé
 const twitchToDiscordMessages = new Map();
