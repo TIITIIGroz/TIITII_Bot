@@ -19,14 +19,18 @@ async function applyStep1Rule(member) {
     const hasRequired = member.roles.cache.has(STEP_1_REQUIRED_ROLE);
 
     if (hasTrigger && !hasRequired) {
-        await member.roles.add(STEP_1_REQUIRED_ROLE).catch(err => {
-            console.error(`❌ [AutoRoles - Étape 1] Erreur ajout rôle ${STEP_1_REQUIRED_ROLE} pour ${member.user.tag} :`, err);
-        });
+        await member.roles.add(STEP_1_REQUIRED_ROLE)
+            .then(() => {
+                console.log(`✅ [AutoRoles - Étape 1] Rôle ${STEP_1_REQUIRED_ROLE} ajouté à ${member.user.tag}`);
+            })
+            .catch(err => {
+                console.error(`❌ [AutoRoles - Étape 1] Erreur ajout rôle ${STEP_1_REQUIRED_ROLE} pour ${member.user.tag} :`, err.message || err);
+            });
     }
 }
 
 // ============================================================================
-// ÉTAPE 2 : Rôle obligatoire instantané pour les rôles staff / ticket / king / co-fondateur
+// ÉTAPE 2 : Rôle administratif obligatoire pour King / Co-fondateur / Ministres / Modo / Ticket
 // ============================================================================
 
 const STEP_2_TRIGGER_ROLES = [
@@ -38,7 +42,7 @@ const STEP_2_TRIGGER_ROLES = [
     '1549456282392465418', // Apprenti modo
     '1008853465415553075'  // Ticket
 ];
-const STEP_2_REQUIRED_ROLE = '1575389500820029441'; // Rôle obligatoire instantané
+const STEP_2_REQUIRED_ROLE = '1575389500820029441'; // Rôle administratif obligatoire
 
 async function applyStep2Rule(member) {
     if (!member || member.user.bot) return;
@@ -47,9 +51,13 @@ async function applyStep2Rule(member) {
     const hasRequired = member.roles.cache.has(STEP_2_REQUIRED_ROLE);
 
     if (hasTrigger && !hasRequired) {
-        await member.roles.add(STEP_2_REQUIRED_ROLE).catch(err => {
-            console.error(`❌ [AutoRoles - Étape 2] Erreur ajout rôle ${STEP_2_REQUIRED_ROLE} pour ${member.user.tag} :`, err);
-        });
+        await member.roles.add(STEP_2_REQUIRED_ROLE)
+            .then(() => {
+                console.log(`✅ [AutoRoles - Étape 2] Rôle admin ${STEP_2_REQUIRED_ROLE} ajouté à ${member.user.tag}`);
+            })
+            .catch(err => {
+                console.error(`❌ [AutoRoles - Étape 2] Erreur ajout rôle admin ${STEP_2_REQUIRED_ROLE} pour ${member.user.tag} (vérifie la hiérarchie des rôles du bot) :`, err.message || err);
+            });
     }
 }
 
@@ -100,7 +108,7 @@ module.exports = (client) => {
         setTimeout(async () => {
             for (const [, guild] of client.guilds.cache) {
                 await guild.members.fetch().catch(err => {
-                    console.error(`⚠️ [AutoRoles] Impossible de fetch les membres de ${guild.name} :`, err);
+                    console.error(`⚠️ [AutoRoles] Impossible de fetch les membres de ${guild.name} :`, err.message || err);
                 });
 
                 for (const [, member] of guild.members.cache) {
